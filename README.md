@@ -110,9 +110,9 @@ To restrict (or expand) which class periods can place orders, edit the matrix in
 
 - `check-out-page/rrhscoop-checkout.js` → `RRHS_ORDERING_PERIOD_MATRIX`
 
-Current setting is **every period except 3rd and 7th**:
-- A Day: `A: [1, 2, 4]`
-- B Day: `B: [5, 6, 8]`
+Current setting is **every period**:
+- A Day: `A: [1, 2, 3, 4]`
+- B Day: `B: [5, 6, 7, 8]`
 
 Empty lists for both days close regular ordering site-wide (shows the maintenance message).
 

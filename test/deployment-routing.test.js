@@ -2,6 +2,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const deployment = require('../rrhs-deployment');
 const iframeRouter = require('../rrhs-iframe-router');
 
@@ -35,4 +37,10 @@ test('iframe routing refuses Ecwid, authentication, payment and third-party fram
     `${PROD}/api/v1/easter-hunt`,
     `${PROD}/not-an-iframe/page.html`,
   ]) assert.equal(iframeRouter.routedUrl(source, STAGING, 'https://rrhscoop.roundrockisd.org'), null);
+});
+
+test('regular ordering matrix includes every A and B day period', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'check-out-page', 'rrhscoop-checkout.js'), 'utf8');
+  assert.match(source, /A:\s*\[1,\s*2,\s*3,\s*4\]/);
+  assert.match(source, /B:\s*\[5,\s*6,\s*7,\s*8\]/);
 });
