@@ -43,26 +43,21 @@
   const RRHS_DEFAULT_CLOSE_DELTA_MINUTES = 15;
 
   // Room filtering (applies to values coming from the schedule CSV).
-  // Examples (default):
-  // - Valid: 1003, 1241, 1314, 1430, 2312, 208, 612, 904
-  // - Invalid: 143 (3 digits), 725 (3 digits), Gym (non-numeric)
+  // Regular delivery is limited to main-building room areas and named locations below.
   const RRHS_ROOM_FILTER = Object.freeze({
     enabled: true,
     // Rules are OR'ed together. A room is allowed if it matches any rule.
     // - `digits` is the exact room number length to allow (digits only).
     // - `prefixDigits` is how many leading digits to compare against `allowedPrefixes`.
     rules: Object.freeze([
-      // 4-digit rooms: 1000s–1500s and 2200s–2500s (prefix is first two digits).
-      { digits: 4, prefixDigits: 2, allowedPrefixes: Object.freeze([10, 11, 12, 13, 14, 15, 22, 23, 24, 25]) },
-      // 3-digit rooms: 200s, 600s, and 900s (prefix is first one digit).
-      { digits: 3, prefixDigits: 1, allowedPrefixes: Object.freeze([2, 6, 9]) }
+      // 1100s, 1300s, 1400s, 1500s, 2300s, 2400s, and 2500s.
+      { digits: 4, prefixDigits: 2, allowedPrefixes: Object.freeze([11, 13, 14, 15, 23, 24, 25]) }
     ])
   });
   const RRHS_STUDENT_ROOM_FILTER = Object.freeze({
     enabled: true,
     rules: Object.freeze([
-      { digits: 4, prefixDigits: 2, allowedPrefixes: Object.freeze([10, 11, 12, 13, 14, 15, 22, 23, 24, 25]) },
-      { digits: 3, prefixDigits: 1, allowedPrefixes: Object.freeze([2, 6, 9]) }
+      { digits: 4, prefixDigits: 2, allowedPrefixes: Object.freeze([11, 13, 14, 15, 23, 24, 25]) }
     ])
   });
 
@@ -70,58 +65,26 @@
   // These are string values that will be written into the room input when selected.
   const RRHS_SPECIAL_DELIVERY = Object.freeze({
     enabled: true,
-    headerLabel: "Special Locations (Delivered to front counter)",
+    headerLabel: "Special Delivery Locations",
     alphaOffice: Object.freeze({
-      enabled: true,
+      enabled: false,
       groupLabel: "Alpha Office",
-      rooms: Object.freeze([200, 1300, 1400, 1500]),
+      rooms: Object.freeze([]),
       roomLabelSuffix: "Alpha Office"
     }),
     locations: Object.freeze([
       Object.freeze({
-        id: "front_desk",
-        label: "Front Desk",
-        roomValue:
-          "Front Desk"
+        id: "gym",
+        label: "Gym",
+        roomValue: "Gym"
       }),
       Object.freeze({
-        id: "library",
-        label: "Library",
-        roomValue: "Library"
+        id: "main_office",
+        label: "Main Office",
+        roomValue: "Main Office"
       })
     ]),
-    groups: Object.freeze([
-      Object.freeze({
-        id: "career_fair",
-        label: "Career Fair",
-        locations: Object.freeze([
-          Object.freeze({ id: "career_fair_a_plus_federal_credit_union", label: "A+ Federal Credit Union", roomValue: "A+ Federal Credit Union" }),
-          Object.freeze({ id: "career_fair_aqua_tots_round_rock", label: "Aqua-Tots Round Rock", roomValue: "Aqua-Tots Round Rock" }),
-          Object.freeze({ id: "career_fair_aquatic_division_city_of_austin", label: "Aquatic Division for the City of Austin", roomValue: "Aquatic Division for the City of Austin" }),
-          Object.freeze({ id: "career_fair_austin_park", label: "Austin Park", roomValue: "Austin Park" }),
-          Object.freeze({ id: "career_fair_brushy_creek_mud", label: "Brushy Creek MUD", roomValue: "Brushy Creek MUD" }),
-          Object.freeze({ id: "career_fair_ch_customs_family_barbershop", label: "CH Customs Family Barbershop", roomValue: "CH Customs Family Barbershop" }),
-          Object.freeze({ id: "career_fair_chick_fil_a", label: "Chick Fil A", roomValue: "Chick Fil A" }),
-          Object.freeze({ id: "career_fair_city_of_round_rock_aquatics", label: "City of Round Rock Aquatics", roomValue: "City of Round Rock Aquatics" }),
-          Object.freeze({ id: "career_fair_emler_swim_school", label: "Emler Swim School", roomValue: "Emler Swim School" }),
-          Object.freeze({ id: "career_fair_gotham_gifts", label: "Gotham Gifts", roomValue: "Gotham Gifts" }),
-          Object.freeze({ id: "career_fair_i_am_ready_swim", label: "I Am Ready Swim", roomValue: "I Am Ready Swim" }),
-          Object.freeze({ id: "career_fair_ibm_protech_training", label: "IBM & PROTECH TRAINING", roomValue: "IBM & PROTECH TRAINING" }),
-          Object.freeze({ id: "career_fair_kalahari_resorts_and_conventions", label: "Kalahari Resorts and Conventions", roomValue: "Kalahari Resorts and Conventions" }),
-          Object.freeze({ id: "career_fair_mi_mundo_coffeehouse_roasted", label: "Mi Mundo Coffeehouse & Roasted", roomValue: "Mi Mundo Coffeehouse & Roasted" }),
-          Object.freeze({ id: "career_fair_next_day_access", label: "Next Day Access", roomValue: "Next Day Access" }),
-          Object.freeze({ id: "career_fair_party_chaos", label: "Party Chaos", roomValue: "Party Chaos" }),
-          Object.freeze({ id: "career_fair_shoe_carnival_rr_outlets", label: "Shoe Carnival - RR Outlets", roomValue: "Shoe Carnival - RR Outlets" }),
-          Object.freeze({ id: "career_fair_typhoon_texas_waterpark", label: "Typhoon Texas Waterpark", roomValue: "Typhoon Texas Waterpark" }),
-          Object.freeze({ id: "career_fair_us_army", label: "U.S. Army", roomValue: "U.S. Army" }),
-          Object.freeze({ id: "career_fair_usaf_recruiting", label: "USAF Recruiting", roomValue: "USAF Recruiting" }),
-          Object.freeze({ id: "career_fair_wendys", label: "Wendy's", roomValue: "Wendy's" }),
-          Object.freeze({ id: "career_fair_whataburger", label: "Whataburger", roomValue: "Whataburger" }),
-          Object.freeze({ id: "career_fair_whataburger_unit_1226", label: "Whataburger unit 1226", roomValue: "Whataburger unit 1226" }),
-          Object.freeze({ id: "career_fair_ymca_of_central_texas", label: "YMCA of Central Texas", roomValue: "YMCA of Central Texas" })
-        ])
-      })
-    ])
+    groups: Object.freeze([])
   });
 
   // Period-by-period bell schedule (base periods 1–4). B-day periods map to 5–8 automatically.
