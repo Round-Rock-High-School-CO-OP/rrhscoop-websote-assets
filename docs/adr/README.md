@@ -41,3 +41,4 @@ None.
 | 0011 | [Staging mirrors production behind one shared password](0011-staging-mirrors-production-behind-one-shared-password.md) | Superseded by 0012 |
 | 0012 | [Vercel variables match in every environment; behaviour lives in code](0012-vercel-variables-match-and-behaviour-lives-in-code.md) | Accepted |
 | 0013 | [Regular ordering is allowed in every period](0013-all-periods-can-place-orders.md) | Accepted |
+| 0014 | [Limit delivery locations to the main building](0014-main-building-delivery-locations.md) | Accepted |
