@@ -134,10 +134,10 @@
 
   // Controls which period numbers (1–8) are eligible for ordering, by day type.
   // For B Day, you can write either [1,2] meaning "base" -> 5/6, or [5,6] explicitly.
-  // Open only during 3rd (A Day) and 7th (B Day).
+  // Open during every period on both A and B days.
   const RRHS_ORDERING_PERIOD_MATRIX = Object.freeze({
-    A: [3],
-    B: [7]
+    A: [1, 2, 3, 4],
+    B: [5, 6, 7, 8]
   });
 
   // Base origin used for product links shown in modals/tooltips.
