@@ -47,7 +47,7 @@ For an API, keep secrets server-side, preserve explicit request/response contrac
 
 ## Branch and access rules
 
-For `main`: the `Main — Staging Protection` ruleset requires pull requests, the `checks` status, resolved conversations, linear history, no force pushes and no deletion for other writers. Its only Always bypass actor is GitHub user `varun-b-nagaraj` (ID 144623629), so the owner can push directly. Do not replace that user with the administrator role. Give student developers Write access, not Admin.
+For `main`: the `Main — Staging Protection` ruleset requires pull requests, the `checks` status and resolved conversations for other writers. Its only Always bypass actor is GitHub user `varun-b-nagaraj` (ID 144623629), so the owner can push directly. A separate `Main — no rewrites` ruleset has no bypass actors and blocks deletion, force pushes and non-linear history for everyone. Do not replace the user bypass with the administrator role. Give student developers Write access, not Admin.
 
 For `production`, create two active branch rulesets that each target only `refs/heads/production`. **Production — no rewrites** has Restrict deletions, Block force pushes and Require linear history, with **no bypass actors**, so even the App can only fast-forward. **Production — app-only updates** has Restrict updates, with one bypass actor: the dedicated RRHS production GitHub App, bypass mode **Always**. A bypass actor skips every rule in its ruleset, which is why the two are separate. Do not require pull requests or status checks on this branch because the approved workflow performs the direct fast-forward. Do not add repository roles, administrators, teams, users, GitHub Actions, or `GITHUB_TOKEN` as bypass actors on either ruleset.
 

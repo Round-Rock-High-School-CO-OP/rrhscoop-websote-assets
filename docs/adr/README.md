@@ -44,5 +44,6 @@ None.
 | 0014 | [Limit delivery locations to the main building](0014-main-building-delivery-locations.md) | Accepted |
 | 0015 | [The dragon promotion runs only on staging](0015-dragon-promotion-runs-only-on-staging.md) | Accepted |
 | 0016 | [The Mrs Worswick tag makes the dragon preview manual](0016-mrs-worswick-tag-makes-dragon-preview-manual.md) | Accepted |
-| 0017 | [The owner can push directly to main](0017-owner-can-push-directly-to-main.md) | Accepted |
+| 0017 | [The owner can push directly to main](0017-owner-can-push-directly-to-main.md) | Superseded by 0019 |
 | 0018 | [Owner-dispatched promotions proceed after validation](0018-owner-dispatched-promotions-proceed-after-validation.md) | Accepted |
+| 0019 | [Owner direct pushes do not permit main rewrites](0019-owner-direct-pushes-do-not-permit-main-rewrites.md) | Accepted |

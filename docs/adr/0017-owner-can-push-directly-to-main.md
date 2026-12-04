@@ -1,6 +1,6 @@
 # ADR 0017 — The owner can push directly to main
 
-**Status:** Accepted · 2026-12-04
+**Status:** Superseded by 0019 · 2026-12-04
 **Related:** [0010](0010-production-updates-use-an-approved-github-app-token.md)
 
 ## Context
