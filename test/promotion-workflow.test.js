@@ -46,3 +46,8 @@ test('level 2 repeats CI and uses read-only deployed smoke checks', () => {
   assert.match(workflow, /c\.ecwid===true&&c\.email===true/);
   assert.doesNotMatch(workflow, /hunt:migrate|hunt:reset|discount_coupons|send-code|place-order/);
 });
+
+test('the App token is scoped to this repository under its current name', () => {
+  assert.match(workflow, /owner: \$\{\{ github\.repository_owner \}\}/);
+  assert.match(workflow, /repositories: \$\{\{ github\.event\.repository\.name \}\}/);
+});

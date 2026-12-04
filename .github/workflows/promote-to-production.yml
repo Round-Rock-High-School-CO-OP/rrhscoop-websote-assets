@@ -125,7 +125,7 @@ jobs:
           app-id: ${{ secrets.PRODUCTION_APP_ID }}
           private-key: ${{ secrets.PRODUCTION_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
-          repositories: rrhscoop-assets
+          repositories: ${{ github.event.repository.name }}
           permission-contents: write
           # Fast-forwarding production over commits that change .github/workflows is
           # refused for an App token without Workflows write.
