@@ -1,6 +1,6 @@
 # ADR 0010 — Production updates use an approved GitHub App token
 
-**Status:** Accepted · 2026-11-18
+**Status:** Superseded by 0018 · 2026-12-04
 **Related:** [0003](0003-main-is-staging-and-a-workflow-promotes-to-production.md), [0009](0009-two-level-branch-and-release-governance.md)
 
 ## Context

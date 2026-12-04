@@ -12,7 +12,7 @@
 
 # Branches (ADR 0003)
 
-- Commit and push to `main`, which is staging. Never commit or push to `production`; only the "Promote to production" GitHub Action changes it, and the owner runs it.
+- Commit and push to `main`, which is staging. Never commit or push to `production`; only the "Promote to production" GitHub Action changes it, dispatched by `varun-b-nagaraj` or tools authenticated as that account.
 
 # Vercel variables (ADR 0012)
 

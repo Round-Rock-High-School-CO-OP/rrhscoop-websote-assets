@@ -31,6 +31,8 @@ jobs:
         run: |
           test "$GITHUB_EVENT_NAME" = workflow_dispatch
           test "$DISPATCH_REF" = refs/heads/main
+          test "$GITHUB_ACTOR" = varun-b-nagaraj
+          test "$GITHUB_TRIGGERING_ACTOR" = varun-b-nagaraj
           case "$RELEASE_SHA" in
             *[!0-9a-f]*|'') echo 'commit_sha must be a lowercase hexadecimal SHA' >&2; exit 1 ;;
           esac
@@ -109,12 +111,13 @@ jobs:
 
   promote:
     needs: validate
+    if: github.actor == 'varun-b-nagaraj' && github.triggering_actor == 'varun-b-nagaraj'
     runs-on: ubuntu-latest
     environment: Production
     permissions:
       contents: read
     steps:
-      # These two secrets exist only in the main-restricted, reviewer-protected environment.
+      # These two secrets exist only in the main-restricted Production environment.
       - name: Create one-hour production branch token
         id: app-token
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
@@ -145,7 +148,7 @@ jobs:
           git merge-base --is-ancestor origin/production "$current_main"
           git push origin "$current_main:refs/heads/production"
           test "$(git ls-remote origin refs/heads/production | cut -f1)" = "$current_main"
-          echo "### Promoted \`$current_main\` after Production approval" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Promoted \`$current_main\` after owner-only validation" >> "$GITHUB_STEP_SUMMARY"
 
   verify-production:
     needs: [validate, promote]

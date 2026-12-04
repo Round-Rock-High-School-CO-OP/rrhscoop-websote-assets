@@ -8,12 +8,15 @@ const workflow = readFileSync(require.resolve('../.github/workflows/promote-to-p
 
 test('promotion dispatch is guarded to trusted main and an exact full SHA', () => {
   assert.match(workflow, /test "\$DISPATCH_REF" = refs\/heads\/main/);
+  assert.match(workflow, /test "\$GITHUB_ACTOR" = varun-b-nagaraj/);
+  assert.match(workflow, /test "\$GITHUB_TRIGGERING_ACTOR" = varun-b-nagaraj/);
+  assert.match(workflow, /if: github\.actor == 'varun-b-nagaraj' && github\.triggering_actor == 'varun-b-nagaraj'/);
   assert.match(workflow, /test "\$\{#RELEASE_SHA\}" -eq 40/);
   assert.match(workflow, /test "\$RELEASE_SHA" = "\$main_sha"/);
   assert.match(workflow, /ref: refs\/heads\/main/);
 });
 
-test('main is revalidated after approval and production only fast-forwards', () => {
+test('main is revalidated before production only fast-forwards', () => {
   assert.match(workflow, /environment: Production/);
   assert.match(workflow, /test "\$VALIDATED_SHA" = "\$current_main"/);
   assert.match(workflow, /git merge-base --is-ancestor origin\/production "\$current_main"/);
@@ -21,7 +24,7 @@ test('main is revalidated after approval and production only fast-forwards', () 
   assert.doesNotMatch(workflow, /force|--force/);
 });
 
-test('only the approved production job can mint the narrow App token', () => {
+test('only the owner-gated production job can mint the narrow App token', () => {
   assert.match(workflow, /actions\/create-github-app-token@[0-9a-f]{40}/);
   assert.match(workflow, /permission-contents: write/);
   assert.match(workflow, /permission-workflows: write/);

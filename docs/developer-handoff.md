@@ -45,17 +45,15 @@ For a page, put assets under `iframes/<name>/`, use relative same-origin request
 
 For an API, keep secrets server-side, preserve explicit request/response contracts, use `RRHS_DEPLOYMENT.fetch()` in the parent page, and call `requirePreviewAccess()` before Preview writes. An iframe that writes must receive the short-lived session through an exact-origin `postMessage`; never put it in a URL. Add success, missing-configuration and unauthorized tests without contacting live services.
 
-## Branch and access rules to configure manually
+## Branch and access rules
 
-No rules were enabled during this change. The repository owner should create rulesets after review.
-
-For `main`: require pull requests, one owner approval through CODEOWNERS, the `CI / checks` status, resolved conversations, no force pushes and no deletion. Give student developers Write access, not Admin. If the plan supports a bypass actor, limit direct pushes to the repository owner/admin role. GitHub rulesets cannot reliably distinguish one owner from every future admin, so keep other developers non-admin rather than weakening the rule.
+For `main`: the `Main — Staging Protection` ruleset requires pull requests, the `checks` status, resolved conversations, linear history, no force pushes and no deletion for other writers. Its only Always bypass actor is GitHub user `varun-b-nagaraj` (ID 144623629), so the owner can push directly. Do not replace that user with the administrator role. Give student developers Write access, not Admin.
 
 For `production`, create two active branch rulesets that each target only `refs/heads/production`. **Production — no rewrites** has Restrict deletions, Block force pushes and Require linear history, with **no bypass actors**, so even the App can only fast-forward. **Production — app-only updates** has Restrict updates, with one bypass actor: the dedicated RRHS production GitHub App, bypass mode **Always**. A bypass actor skips every rule in its ruleset, which is why the two are separate. Do not require pull requests or status checks on this branch because the approved workflow performs the direct fast-forward. Do not add repository roles, administrators, teams, users, GitHub Actions, or `GITHUB_TOKEN` as bypass actors on either ruleset.
 
-Create the GitHub App under the owner account, install it only on `rrhscoop-assets`, and grant only repository **Contents: Read and write** and **Workflows: Read and write** (Metadata read is implicit). Workflows is required because GitHub refuses an App push that moves a branch over commits changing `.github/workflows`. It does not need Administration, Actions, Pull requests, Issues, Secrets, Environments or organization permissions. Store its ID as `PRODUCTION_APP_ID` and private key as `PRODUCTION_APP_PRIVATE_KEY`, both as secrets in the protected `Production` environment, not repository secrets. Keep that environment restricted to `main`, require `varun-b-nagaraj`, and keep administrator bypass disabled.
+Create the GitHub App under the owner account, install it only on `rrhscoop-assets`, and grant only repository **Contents: Read and write** and **Workflows: Read and write** (Metadata read is implicit). Workflows is required because GitHub refuses an App push that moves a branch over commits changing `.github/workflows`. It does not need Administration, Actions, Pull requests, Issues, Secrets, Environments or organization permissions. Store its ID as `PRODUCTION_APP_ID` and private key as `PRODUCTION_APP_PRIVATE_KEY`, both as secrets in the protected `Production` environment, not repository secrets. Keep that environment restricted to `main`, with no required reviewer and administrator bypass disabled. The workflow checks that both the original actor and any rerun actor are `varun-b-nagaraj`.
 
-The repository `GITHUB_TOKEN` remains read-only. It is intentionally unable to update `production`; the approved job mints a one-hour App installation token after approval. A fine-grained personal token with Contents read/write, access only to this repository, and the same ruleset bypass is an emergency fallback, but the GitHub App is preferred because it is not tied to a student or maintainer account.
+The repository `GITHUB_TOKEN` remains read-only. It is intentionally unable to update `production`; the owner-gated job mints a one-hour App installation token after validation. A fine-grained personal token with Contents read/write, access only to this repository, and the same ruleset bypass is an emergency fallback, but the GitHub App is preferred because it is not tied to a student or maintainer account.
 
 Grant a developer repository Write access, have them branch from `main`, and revoke access from Settings → Collaborators when they leave. Do not grant Admin just to allow a direct push.
 
@@ -63,10 +61,10 @@ Grant a developer repository Write access, have them branch from `main`, and rev
 
 1. `git switch main && git pull --ff-only`, then create `feature/<name>` or `fix/<name>`.
 2. Run `npm ci`, `npm run lint`, `npm run check:secrets`, `npm run check:config`, `npm test`, and `npm run test:browser`.
-3. Push the feature branch and open a pull request to `main`. The owner reviews and CI must pass.
+3. The owner may push a checked commit directly to `main`. Other writers push a feature branch and open a pull request; CI must pass.
 4. After merge, wait for Vercel’s staging deployment. Open the staging URL, enter the staging password, and inspect `RRHS_DEPLOYMENT.snapshot()`.
 5. For a deliberate Dragon Hunt integration test, find a dragon, claim with a designated test student account, verify the email, and test the code in checkout without completing an order. This creates a real single-use Ecwid coupon from the production promotion and counts against the real hunt. Do not delete it automatically.
-6. To release, copy the exact tested SHA from `main`, run “Promote to production,” enter that full SHA, and approve the protected `Production` job. A green PR alone is not release approval.
+6. To release, copy the exact tested SHA from `main` and dispatch “Promote to production” as `varun-b-nagaraj` with that full SHA. After validation, the production job proceeds automatically. A `main` push alone does not release production.
 
 Automated smoke tests only read public deployment state and assets. They never claim a dragon, send mail, create a coupon, change inventory or place an order.
 
@@ -100,4 +98,4 @@ Never move `production` backward or force-push it. Revert the faulty commit on a
 
 The legacy assistant credential that was previously embedded in browser/server defaults was removed. Rotate that upstream credential before re-enabling the currently disabled assistant; source removal does not revoke the old value.
 
-Future developer checklist: read current ADRs; branch from `main`; keep secrets out of source; add tests before writes; use centralized origins; document decisions; verify staging; get owner approval; promote an exact SHA; never force-push either protected branch.
+Future developer checklist: read current ADRs; branch from `main` unless using the owner account; keep secrets out of source; add tests before writes; use centralized origins; document decisions; verify staging; dispatch promotion as the owner with an exact SHA; never force-push either protected branch.
