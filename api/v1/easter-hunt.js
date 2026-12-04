@@ -1,8 +1,8 @@
 'use strict';
 const live=require('../../easter-hunt/live');
 const stagingAccess=require('../_lib/staging-auth.cjs');
-// easter-hunt/config.js `enabled` is the only on/off switch (ADR 0012). Neon holds the claims; Apps Script only sends email.
-const enabled=()=>require('../../easter-hunt/config').enabled===true;
+// The code switch is staging-only, including after main is promoted to production (ADR 0015).
+const enabled=require('../../easter-hunt/rules').huntEnabled;
 module.exports=async function handler(req,res) {
  res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type','application/json; charset=utf-8');
  const origin=req.headers?.origin,local=process.env.NODE_ENV!=='production'&&/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin||'');
