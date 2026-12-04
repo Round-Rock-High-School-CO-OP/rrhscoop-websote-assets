@@ -158,7 +158,7 @@
       url('rrhs-deployment.js?v=1'),
       url('rrhs-staging-access.js?v=2'),
       url('rrhs-iframe-router.js?v=1'),
-      url('easter-hunt/boot.js?v=33'),
+      url('easter-hunt/boot.js?v=34'),
       url('custom-visuals/rrhs-embed-bridge.js?v=7'),
       url('rrhs-runtime.js'),
       url('custom-visuals/rrhs-faq-sticky-nav.js?v=5'),

@@ -43,3 +43,4 @@ None.
 | 0013 | [Regular ordering is allowed in every period](0013-all-periods-can-place-orders.md) | Accepted |
 | 0014 | [Limit delivery locations to the main building](0014-main-building-delivery-locations.md) | Accepted |
 | 0015 | [The dragon promotion runs only on staging](0015-dragon-promotion-runs-only-on-staging.md) | Accepted |
+| 0016 | [The Mrs Worswick tag makes the dragon preview manual](0016-mrs-worswick-tag-makes-dragon-preview-manual.md) | Accepted |

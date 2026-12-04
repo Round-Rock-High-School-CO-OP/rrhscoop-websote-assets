@@ -11,11 +11,13 @@
   let counter, tour, intro, timer, frame, scheduled = false, oldOverflow, returnFocus, header;
   let data = window.RRHS_EASTER_HUNT?.getAvailability(), suspended = 0;
   const enabled = () => window.RRHS_HUNT_ACTIVE === true;
+  const manualPreview = () => new URLSearchParams(location.search).get('') === 'mrs-worswick';
   const introShownKey = 'rrhs-hunt-intro-shown';
   const isReload = performance.getEntriesByType('navigation')[0]?.type === 'reload';
   let shownThisDocument = false;
   // Keep ordinary page navigation quiet, but replay after a browser reload.
   function seen() {
+    if (manualPreview()) return true;
     if (shownThisDocument) return true;
     try { return sessionStorage.getItem('rrhs-hunt-intro-off') === 'true' ||
       (!isReload && sessionStorage.getItem(introShownKey) === 'true'); }
@@ -45,7 +47,7 @@
     counter.querySelector('.hunt-counter-preview').hidden = !preview;
     const mine = Boolean(window.RRHS_EASTER_HUNT?.doneId?.());
     counter.classList.toggle('hunt-counter-done', mine);
-    counter.querySelector('button').setAttribute('aria-label', `${preview ? 'Preview. ' : ''}${mine ? 'You found your dragon. ' : ''}${found} of ${TOTAL} dragon stickers found across the hunt. ${remaining} remaining. Learn about the package hunt.`);
+    counter.querySelector('button').setAttribute('aria-label', `${preview ? 'Preview. ' : ''}${mine ? 'You found your dragon. ' : ''}${found} of ${TOTAL} dragon stickers found across the hunt. ${remaining} remaining. ${manualPreview() ? 'Open the dragon preview.' : 'Learn about the package hunt.'}`);
   }
   function mountCounter() {
     if (!enabled()) return;
@@ -56,7 +58,7 @@
       counter = document.createElement('div'); counter.className = 'hunt-counter';
       counter.innerHTML = `<button type="button" class="hunt-counter-trigger" aria-haspopup="dialog">${stickerImage}<svg class="hunt-counter-done-badge" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#6e1f2a" stroke="#f1eee8" stroke-width="3"/><path d="m10 16.5 4 4 8-9" fill="none" stroke="#faf8f4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span><span class="hunt-counter-count" aria-live="polite">0/${TOTAL}</span><span class="hunt-counter-label"> found</span></span><span class="hunt-counter-preview">Preview</span></button>`;
       // No hover tooltip: the button opens the guide, which has all the details.
-      counter.querySelector('button').addEventListener('click', showInformation);
+      counter.querySelector('button').addEventListener('click', () => manualPreview() ? start() : showInformation());
     }
     if (search) {
       header?.classList.remove('hunt-header-active'); header = search.closest('.ins-header'); header.classList.add('hunt-header-active');
@@ -277,7 +279,7 @@
     if (!enabled() || seen() || scheduled) return;
     scheduled = true;
     timer = setTimeout(function attempt() {
-      if (!enabled()) return;
+      if (!enabled() || manualPreview()) return;
       if (document.hidden || document.querySelector('dialog[open], [aria-modal="true"]')) {
         if (++suspended < 20) timer = setTimeout(attempt, 1000);
         return;
@@ -291,8 +293,8 @@
     if (event.detail.enabled) activate();
     else { dismiss(); counter?.remove(); header?.classList.remove('hunt-header-active'); counter = header = null; scheduled = false; suspended = 0; }
   });
-  if (window.RRHS_RUNTIME) window.RRHS_RUNTIME.onDomChanged(mountCounter);
-  else new MutationObserver(mountCounter).observe(document.body, { childList: true, subtree: true });
+  if (window.RRHS_RUNTIME) window.RRHS_RUNTIME.onDomChanged(() => { mountCounter(); schedule(); });
+  else new MutationObserver(() => { mountCounter(); schedule(); }).observe(document.body, { childList: true, subtree: true });
   // Rotating a phone mid-intro restarts it at the new size instead of ending it.
   let lastWidth = innerWidth, restart;
   addEventListener('resize', () => {
