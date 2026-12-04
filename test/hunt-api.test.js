@@ -1,6 +1,34 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const {huntEnabled,settings}=require('../easter-hunt/rules');
+
+test('dragon promotion is enabled only on staging and in local development', () => {
+  assert.equal(huntEnabled({VERCEL_ENV:'production'}),false);
+  assert.equal(huntEnabled({VERCEL_ENV:'preview',VERCEL_GIT_COMMIT_REF:'main'}),true);
+  assert.equal(huntEnabled({VERCEL_ENV:'preview',VERCEL_GIT_COMMIT_REF:'feature'}),false);
+  assert.equal(huntEnabled({}),true);
+  assert.equal(settings({VERCEL_ENV:'production',RRHS_HUNT_PROMO_ID:'test'}).enabled,false);
+});
+
+test('production hunt API reports disabled and refuses claims', async () => {
+  const handler=require('../api/v1/easter-hunt');
+  const previous=process.env.VERCEL_ENV;
+  process.env.VERCEL_ENV='production';
+  const response=()=>({setHeader(){},end(value){this.body=JSON.parse(value);}});
+  try {
+    const available=response();
+    await handler({method:'GET',headers:{},url:'/api/v1/easter-hunt'},available);
+    assert.equal(available.statusCode,200);
+    assert.equal(available.body.status,'disabled');
+    const claim=response();
+    await handler({method:'POST',headers:{},body:{action:'claim'}},claim);
+    assert.equal(claim.statusCode,503);
+  } finally {
+    if(previous===undefined)delete process.env.VERCEL_ENV;
+    else process.env.VERCEL_ENV=previous;
+  }
+});
 
 test('school-origin preflight succeeds without sending mail and errors retain readable CORS headers', async () => {
   const handler = require('../api/v1/easter-hunt');

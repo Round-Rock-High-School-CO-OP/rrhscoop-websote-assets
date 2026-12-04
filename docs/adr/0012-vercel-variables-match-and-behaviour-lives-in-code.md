@@ -1,6 +1,6 @@
 # ADR 0012 — Vercel variables match in every environment; behaviour lives in code
 
-**Status:** Accepted · 2026-11-18
+**Status:** Superseded by 0015 · 2026-12-04
 **Related:** [0010](0010-production-updates-use-an-approved-github-app-token.md), [0011](0011-staging-mirrors-production-behind-one-shared-password.md)
 
 ## Context

@@ -6,7 +6,11 @@ const rewards = Object.freeze({
   'inventory-intelligence':20,'team-25-26':20,'teachers-bottom':20,'payment-methods':20,'shipping-returns':25,'terms':25,'privacy-policy':35,
 });
 const DEFAULT_ADMINS = ['varunnagaraj2009@gmail.com', 'rrhs_coop_store@roundrockisd.org', 's151579@student.roundrockisd.org'];
-// The switch and dates come from easter-hunt/config.js (ADR 0012). Vercel supplies only secrets
+const {environment}=require('../api/_lib/deployment.cjs');
+function huntEnabled(env=process.env) {
+  return require('./config').enabled===true && ['staging','development'].includes(environment(env));
+}
+// The switch and dates come from easter-hunt/config.js (ADR 0015). Vercel supplies only secrets
 // and identifiers, identical in Production and Preview:
 //   RRHS_HUNT_PROMO_ID  names the promo. A new ID starts an empty hunt.
 function settings(env=process.env) {
@@ -17,10 +21,10 @@ function settings(env=process.env) {
   if(!Number.isFinite(Date.parse(startsAt)) || !Number.isFinite(Date.parse(expiresAt)) || Date.parse(startsAt)>=Date.parse(expiresAt)) throw new Error('Invalid hunt dates');
   const codePrefix=String(env.RRHS_HUNT_CODE_PREFIX||'RRHSHUNT-').trim().toUpperCase();
   if(!/^[A-Z0-9-]{4,40}$/.test(codePrefix)) throw new Error('Invalid RRHS_HUNT_CODE_PREFIX');
-  return {id,startsAt,expiresAt,codePrefix,enabled:config.enabled===true};
+  return {id,startsAt,expiresAt,codePrefix,enabled:huntEnabled(env)};
 }
 function admins(env=process.env) {
   const list=String(env.RRHS_HUNT_ADMINS||'').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
   return list.length?list:DEFAULT_ADMINS;
 }
-module.exports={rewards,settings,admins};
+module.exports={rewards,settings,admins,huntEnabled};

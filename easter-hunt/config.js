@@ -11,8 +11,7 @@
     DEV_PREVIEW_ENABLED: true,
     DEV_ALL_EGGS_ENABLED: false,
     stickerPath: 'dragon-package-sticker.png?v=1',
-    // The hunt's switch and dates live here, not in Vercel, so staging and production run exactly
-    // what the code says and a promote carries them live (ADR 0012).
+    // The hunt's dates and staging switch live in code. Production is blocked in rules.js.
     enabled: true,
     startsAt: '2026-11-09T00:00:00-06:00',
     // Exclusive cutoff: includes the entire 11:59 PM minute on Friday, Central.
