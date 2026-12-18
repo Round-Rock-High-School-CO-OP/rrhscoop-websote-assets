@@ -13,6 +13,9 @@
     stickerPath: 'dragon-package-sticker.png?v=1',
     // The hunt's dates and staging switch live in code. Production is blocked in rules.js.
     enabled: true,
+    // Staging demo (ADR 0022): claims are kept in the API's memory with all twenty dragons open and
+    // fake rewards. No Neon, Ecwid coupon or email. Set false to use the real hunt database again.
+    stagingDemo: true,
     startsAt: '2026-12-18T00:00:00-06:00',
     // Exclusive cutoff: includes the entire 11:59 PM minute on Friday, Central.
     expiresAt: '2027-01-09T00:00:00-06:00',

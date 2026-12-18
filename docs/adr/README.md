@@ -49,3 +49,4 @@ None.
 | 0019 | [Owner direct pushes do not permit main rewrites](0019-owner-direct-pushes-do-not-permit-main-rewrites.md) | Accepted |
 | 0020 | [The repository lives in the CO-OP organization with the same guardrails](0020-repository-lives-in-the-coop-organization.md) | Accepted |
 | 0021 | [Passwords and secrets stay out of the repository](0021-passwords-and-secrets-stay-out-of-the-repository.md) | Accepted |
+| 0022 | [The staging hunt runs from an in-memory demo cache](0022-staging-hunt-runs-from-an-in-memory-demo-cache.md) | Accepted |

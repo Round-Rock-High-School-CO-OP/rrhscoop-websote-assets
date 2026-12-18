@@ -27,4 +27,8 @@ function admins(env=process.env) {
   const list=String(env.RRHS_HUNT_ADMINS||'').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
   return list.length?list:DEFAULT_ADMINS;
 }
-module.exports={rewards,settings,admins,huntEnabled};
+// ADR 0022: on staging the hunt can run from an in-memory cache with fake rewards, never on production.
+function demoMode(env=process.env) {
+  return huntEnabled(env) && environment(env)==='staging' && require('./config').stagingDemo===true;
+}
+module.exports={rewards,settings,admins,huntEnabled,demoMode};

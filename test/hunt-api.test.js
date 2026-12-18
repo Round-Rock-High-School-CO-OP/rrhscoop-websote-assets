@@ -54,3 +54,42 @@ test('Apps Script text avoids emoji, which GmailApp garbles in subject lines', (
   const source = require('node:fs').readFileSync(require.resolve('../apps-script/teacher-preorder-verification.gs'), 'utf8');
   assert.equal([...source].filter(ch => ch.codePointAt(0) > 0xffff).join(''), '');
 });
+
+test('staging demo uses the in-memory cache with all twenty dragons and fake rewards (ADR 0022)', async () => {
+  const {demoMode}=require('../easter-hunt/rules');
+  assert.equal(demoMode({VERCEL_ENV:'production'}),false);
+  assert.equal(demoMode({VERCEL_ENV:'preview',VERCEL_GIT_COMMIT_REF:'feature'}),false);
+  assert.equal(demoMode({}),false);
+  assert.equal(demoMode({VERCEL_ENV:'preview',VERCEL_GIT_COMMIT_REF:'main'}),require('../easter-hunt/config').stagingDemo===true);
+  if(require('../easter-hunt/config').stagingDemo!==true)return;
+  const keys=['VERCEL_ENV','VERCEL_GIT_COMMIT_REF','RRHS_STAGING_PASSWORD','RRHS_STAGING_SESSION_SECRET','RRHS_HUNT_DATABASE_URL'];
+  const saved=Object.fromEntries(keys.map(k=>[k,process.env[k]]));
+  // No database: the demo must answer without Neon.
+  Object.assign(process.env,{VERCEL_ENV:'preview',VERCEL_GIT_COMMIT_REF:'main',RRHS_STAGING_PASSWORD:'fixture-password-1',RRHS_STAGING_SESSION_SECRET:'test-staging-secret-'.repeat(3)});
+  delete process.env.RRHS_HUNT_DATABASE_URL;
+  const handler=require('../api/v1/easter-hunt');
+  const headers={authorization:'Bearer '+require('../api/_lib/staging-auth.cjs').sign()};
+  const response=()=>({setHeader(){},end(value){this.body=JSON.parse(value);}});
+  const call=async request=>{const r=response();await handler({headers,url:'/api/v1/easter-hunt',...request},r);return r;};
+  try {
+    const before=await call({method:'GET'});
+    assert.equal(before.statusCode,200);
+    assert.equal(before.body.mode,'demo');
+    assert.equal(before.body.status,'active');
+    assert.equal(before.body.eggs.filter(e=>e.available).length,20);
+    const claim=await call({method:'POST',body:{action:'claim',studentId:'s100001',eggId:'faq',idempotencyKey:require('node:crypto').randomUUID()}});
+    assert.equal(claim.statusCode,200);
+    assert.equal(claim.body.mode,'demo');
+    assert.equal(claim.body.couponStatus,'not_created');
+    const after=await call({method:'GET'});
+    assert.equal(after.body.eggs.find(e=>e.id==='faq').found,true);
+    const reset=await call({method:'POST',body:{action:'demo-reset'}});
+    assert.equal(reset.body.eggs.filter(e=>e.available).length,20);
+    assert.notEqual(reset.body.scope,before.body.scope);
+    const signedOut=response();
+    await handler({method:'GET',headers:{},url:'/api/v1/easter-hunt'},signedOut);
+    assert.equal(signedOut.statusCode,401);
+  } finally {
+    for(const k of keys){if(saved[k]===undefined)delete process.env[k];else process.env[k]=saved[k];}
+  }
+});

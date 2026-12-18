@@ -228,9 +228,9 @@
     content.innerHTML = `<div class="hunt-package hunt-unwrapped">${stickerImage}<div class="hunt-confetti" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<i style="--i:${i};--x:${Math.round(Math.cos(i * 2.4) * 140)}px;--y:${Math.round(Math.sin(i * 2.4) * 110)}px"></i>`).join('')}</div></div>
       <p class="hunt-eyebrow">A lovely little find</p><h2 id="hunt-title">You unlocked<br><span class="hunt-percentage" aria-hidden="true">0</span><span aria-hidden="true">% OFF!</span><span class="hunt-sr-only">${result.percentage}% OFF!</span></h2>
       <p>${preview ? 'Valid on the first $25 of your eligible cart subtotal.' : 'Off your next eligible CO-OP online order.'}</p>
-      ${preview ? `<p class="hunt-preview">Dev preview · no discount code was created.</p>` : `<p class="hunt-delivery">Your one-time code ${result.emailStatus === 'sent' ? 'is on its way to' : 'will be emailed to'} <strong>${escape(result.email)}</strong>.</p>`}
+      ${preview ? `<p class="hunt-preview">Dev preview · no discount code was created.</p>` : `<p class="hunt-delivery">Your one-time code ${result.emailStatus === 'sent' || result.mode === 'demo' ? 'is on its way to' : 'will be emailed to'} <strong>${escape(result.email)}</strong>.</p>`}
       <p class="hunt-terms">Expires ${endsOn(true)} at 11:59 PM Central.<br>One use. Excludes taxes, fees, and delivery. No coupon stacking.</p>
-      <p class="hunt-status" role="status">${preview ? 'Local preview only.' : result.emailStatus === 'sent' ? 'Reward saved. Check your school inbox for the code.' : 'Reward saved. Your email is being retried; check your school inbox in a few minutes.'}</p>
+      <p class="hunt-status" role="status">${preview ? 'Local preview only.' : result.emailStatus === 'sent' || result.mode === 'demo' ? 'Reward saved. Check your school inbox for the code.' : 'Reward saved. Your email is being retried; check your school inbox in a few minutes.'}</p>
       <div class="hunt-complete">${oneFindIcon}<div><strong>Your hunt is complete</strong><span>When you close this, the other dragons leave your screen so other Dragons can find them.</span></div></div>
       <button type="button" class="hunt-primary">Continue shopping ${arrowIcon}</button>`;
     content.querySelector('button.hunt-primary').addEventListener('click', close);

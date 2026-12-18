@@ -3,6 +3,10 @@ const live=require('../../easter-hunt/live');
 const stagingAccess=require('../_lib/staging-auth.cjs');
 // The code switch is staging-only, including after main is promoted to production (ADR 0015).
 const enabled=require('../../easter-hunt/rules').huntEnabled;
+// ADR 0022: the staging demo keeps claims in this instance's memory, with all twenty dragons and fake rewards.
+const demoMode=require('../../easter-hunt/rules').demoMode;
+let demoHunt=null,demoScope='';
+function demo(){if(!demoHunt){demoHunt=require('../../easter-hunt/service').createPreview();demoScope='demo:'+Date.now();}return demoHunt;}
 module.exports=async function handler(req,res) {
  res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type','application/json; charset=utf-8');
  const origin=req.headers?.origin,local=process.env.NODE_ENV!=='production'&&/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin||'');
@@ -18,6 +22,7 @@ module.exports=async function handler(req,res) {
    const query=new URL(req.url||'/','https://rrhscoop-assets.vercel.app').searchParams;
    if(query.get('view')==='email-template'){const p=Number(query.get('percentage'));if(![10,15,20,25,35].includes(p))return send(400,{error:'Choose a valid preview percentage.'});return send(200,require('../../easter-hunt/email-preview')(p));}
    if(!enabled())return send(200,{mode:'disabled',status:'disabled',remaining:0,eggs:[]});
+   if(demoMode())return send(200,{...demo().availability(),mode:'demo',scope:demoScope});
    // Every open tab polls every 5 seconds; Vercel's edge answers most of them, at most 2 seconds old.
    let result;try{result=await live.availability();}catch(_){return send(200,{mode:'live',status:'unavailable',remaining:null,eggs:[]});}
    res.setHeader('Cache-Control','public, max-age=0, s-maxage=2, stale-while-revalidate=2');return send(200,result);
@@ -30,8 +35,10 @@ module.exports=async function handler(req,res) {
   if(body?.action==='claim'){
    if(!enabled())return send(503,{error:'The hidden package hunt is not open yet.'});
    if(typeof body.studentId!=='string'||typeof body.eggId!=='string'||typeof body.idempotencyKey!=='string')return send(400,{error:'Please reopen the package and try again.'});
+   if(demoMode())return send(200,{...demo().claim({studentId:body.studentId,eggId:body.eggId,idempotencyKey:body.idempotencyKey},client),mode:'demo'});
    return send(200,await live.claim({studentId:body.studentId,eggId:body.eggId,idempotencyKey:body.idempotencyKey},client));
   }
+  if(body?.action==='demo-reset'&&demoMode()){demo().admin({action:'reset'});demoScope='demo:'+Date.now();return send(200,{...demo().availability(),mode:'demo',scope:demoScope});}
   if(!local&&origin&&origin!=='https://rrhscoop-assets.vercel.app')return send(403,{error:'Open the hunt dashboard to continue.'});
   if(body?.action==='admin-login')return send(200,await live.adminLogin(body.password,client));
   if(body?.action==='admin-log')return send(200,await live.adminLog(body.token));

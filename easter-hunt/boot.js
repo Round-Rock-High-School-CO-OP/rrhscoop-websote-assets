@@ -42,7 +42,7 @@
     const css = document.createElement('link'); css.rel = 'stylesheet';
     css.href = new URL('hunt.css?v=33', base).href;
     const styled = new Promise((resolve, reject) => { css.onload = resolve; css.onerror = reject; document.head.append(css); });
-    loading = styled.then(() => load('hunt.js?v=24')).then(() => topLevel ? load('experience.js?v=32') : undefined)
+    loading = styled.then(() => load('hunt.js?v=25')).then(() => topLevel ? load('experience.js?v=32') : undefined)
       .then(() => document.dispatchEvent(new CustomEvent('rrhs-hunt-toggle', { detail: { enabled: true } }))).catch(() => {});
     broadcast();
   }
@@ -57,7 +57,7 @@
         window.__RRHS_HUNT_STAGING_PREVIEW = true; window.RRHS_HUNT_STAGING_FOUND = Array.isArray(event.data.found) ? event.data.found : [];
         wanted = true;
         if (window.RRHS_HUNT_ACTIVE) window.RRHS_EASTER_HUNT?.refresh(true);
-        else Promise.resolve(window.RRHS_HUNT_CONFIG || load('config.js?v=6')).then(() => { config = window.RRHS_HUNT_CONFIG; start(true); });
+        else Promise.resolve(window.RRHS_HUNT_CONFIG || load('config.js?v=7')).then(() => { config = window.RRHS_HUNT_CONFIG; start(true); });
       }
     } else if (topLevel && window.RRHS_HUNT_ACTIVE && trustedFrame(event.source, event.origin)) {
       if (event.data.type === 'rrhs-hunt-parent-query') {
@@ -88,6 +88,6 @@
     Promise.resolve(loading).then(() => document.dispatchEvent(new CustomEvent('rrhs-hunt-toggle', { detail: { enabled: window.RRHS_HUNT_ACTIVE === true } })));
   }
   if (topLevel) { addEventListener('popstate', sync); setInterval(sync, 500); }
-  Promise.all([load('config.js?v=6'), status]).then(([, enabled]) => { config = window.RRHS_HUNT_CONFIG; wanted = enabled; sync(); })
+  Promise.all([load('config.js?v=7'), status]).then(([, enabled]) => { config = window.RRHS_HUNT_CONFIG; wanted = enabled; sync(); })
     .catch(() => { /* Discovery never blocks shopping. */ });
 })();
