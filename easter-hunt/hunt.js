@@ -18,7 +18,7 @@
   async function request(data, fresh) {
     const path = fresh ? `/api/v1/easter-hunt?fresh=${Date.now()}` : '/api/v1/easter-hunt';
     const options = { method: data ? 'POST' : 'GET', cache: 'no-store',
-      headers: data ? { 'Content-Type': 'application/json' } : {}, body: data ? JSON.stringify(data) : undefined,
+      headers: { ...(data ? { 'Content-Type': 'application/json' } : {}), ...(!window.RRHS_DEPLOYMENT && window.RRHS_HUNT_SESSION ? { Authorization: 'Bearer ' + window.RRHS_HUNT_SESSION } : {}) }, body: data ? JSON.stringify(data) : undefined,
       signal: AbortSignal.timeout(data ? 55000 : 10000) };
     const response = window.RRHS_DEPLOYMENT ? await window.RRHS_DEPLOYMENT.fetch(path, options) : await fetch(fresh ? `${endpoint}?fresh=${Date.now()}` : endpoint, options);
     const result = await response.json();

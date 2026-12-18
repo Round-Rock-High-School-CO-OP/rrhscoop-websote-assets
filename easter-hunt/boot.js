@@ -27,7 +27,10 @@
   // Tell hosted iframes that this page will show their claim dialogs full-screen.
   function announce(frame) {
     const origin = new URL(frame.src).origin;
-    frame.contentWindow.postMessage({ type: 'rrhs-hunt-parent', enabled: true, stagingPreview, found: window.RRHS_EASTER_HUNT?.foundIds?.() || [], done: window.RRHS_EASTER_HUNT?.doneId?.() || null }, origin);
+    // Staging iframes call the staging API, which needs this tab's session. Send it only to the
+    // exact staging origin; postMessage's target origin keeps it from reaching any other page.
+    const session = origin === STAGING_ORIGIN ? window.RRHS_DEPLOYMENT?.sessionToken?.() || '' : '';
+    frame.contentWindow.postMessage({ type: 'rrhs-hunt-parent', enabled: true, stagingPreview, session, found: window.RRHS_EASTER_HUNT?.foundIds?.() || [], done: window.RRHS_EASTER_HUNT?.doneId?.() || null }, origin);
   }
   function broadcast() {
     if (!topLevel || !window.RRHS_HUNT_ACTIVE) return;
@@ -42,7 +45,7 @@
     const css = document.createElement('link'); css.rel = 'stylesheet';
     css.href = new URL('hunt.css?v=33', base).href;
     const styled = new Promise((resolve, reject) => { css.onload = resolve; css.onerror = reject; document.head.append(css); });
-    loading = styled.then(() => load('hunt.js?v=25')).then(() => topLevel ? load('experience.js?v=32') : undefined)
+    loading = styled.then(() => load('hunt.js?v=26')).then(() => topLevel ? load('experience.js?v=32') : undefined)
       .then(() => document.dispatchEvent(new CustomEvent('rrhs-hunt-toggle', { detail: { enabled: true } }))).catch(() => {});
     broadcast();
   }
@@ -50,6 +53,10 @@
     if (!event.data || typeof event.data !== 'object') return;
     if (!topLevel && event.source === parent && allowedParents.has(event.origin) && event.data.type === 'rrhs-hunt-parent') {
       window.RRHS_HUNT_PARENT = event.origin;
+      if (base.origin === STAGING_ORIGIN && typeof event.data.session === 'string' && event.data.session && event.data.session !== window.RRHS_HUNT_SESSION) {
+        window.RRHS_HUNT_SESSION = event.data.session;
+        if (window.RRHS_HUNT_ACTIVE) window.RRHS_EASTER_HUNT?.refresh(true);
+      }
       // Once this person has claimed, the parent page tells its sticker iframes to hide the rest.
       if (typeof event.data.done === 'string') { window.RRHS_HUNT_DONE_ID = event.data.done; if (window.RRHS_HUNT_ACTIVE) window.RRHS_EASTER_HUNT?.refresh(true); }
       // The top-level API decides whether the hunt is enabled; iframe script origin does not.
