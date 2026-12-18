@@ -48,3 +48,4 @@ None.
 | 0018 | [Owner-dispatched promotions proceed after validation](0018-owner-dispatched-promotions-proceed-after-validation.md) | Accepted |
 | 0019 | [Owner direct pushes do not permit main rewrites](0019-owner-direct-pushes-do-not-permit-main-rewrites.md) | Accepted |
 | 0020 | [The repository lives in the CO-OP organization with the same guardrails](0020-repository-lives-in-the-coop-organization.md) | Accepted |
+| 0021 | [Passwords and secrets stay out of the repository](0021-passwords-and-secrets-stay-out-of-the-repository.md) | Accepted |
