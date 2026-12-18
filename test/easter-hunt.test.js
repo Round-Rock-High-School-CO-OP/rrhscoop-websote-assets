@@ -9,7 +9,8 @@ const { lookupStudent } = require('../easter-hunt/directory');
 const config = require('../easter-hunt/config');
 const { createServer } = require('../tools/easter-hunt-preview.cjs');
 const renderEmail = require('../easter-hunt/email-preview');
-const START = Date.parse('2026-11-10T12:00:00-06:00');
+// A day and a half into the configured hunt, so changing its dates keeps these tests valid.
+const START = Date.parse(config.startsAt) + 36 * 3600000;
 const make = options => createPreview({ now: () => START, ...options });
 const claim = (i = 0, changes = {}) => ({ studentId: `s${100000 + i}`, eggId: config.locations[i % 20].id, idempotencyKey: crypto.randomUUID(), ...changes });
 
@@ -76,7 +77,7 @@ test('concurrent local requests cannot allocate an egg or prize twice', async ()
   assert.equal(other.stats().remaining, 0);
 });
 test('scheduled, paused, disabled and expired claims consume no inventory', () => {
-  let now = Date.parse('2026-11-08T12:00:00-06:00');
+  let now = Date.parse(config.startsAt) - 12 * 3600000;
   const service = createPreview({ now: () => now });
   assert.equal(service.availability().status, 'scheduled');
   assert.throws(() => service.claim(claim()), { status: 409 });

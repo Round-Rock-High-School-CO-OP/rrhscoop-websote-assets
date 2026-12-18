@@ -13,9 +13,9 @@
     stickerPath: 'dragon-package-sticker.png?v=1',
     // The hunt's dates and staging switch live in code. Production is blocked in rules.js.
     enabled: true,
-    startsAt: '2026-11-09T00:00:00-06:00',
+    startsAt: '2026-12-18T00:00:00-06:00',
     // Exclusive cutoff: includes the entire 11:59 PM minute on Friday, Central.
-    expiresAt: '2026-11-21T00:00:00-06:00',
+    expiresAt: '2027-01-09T00:00:00-06:00',
     locations: Object.freeze([
       // Product pages
       { id: 'shop-snacks', url: '/products/Snacks-c169641499', label: 'Snacks', page: '-c169641499$', selector: 'h1.page-title__name' },

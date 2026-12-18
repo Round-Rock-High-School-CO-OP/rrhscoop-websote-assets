@@ -2,6 +2,8 @@
   'use strict';
   if (window.RRHS_EASTER_HUNT) return;
   const config = window.RRHS_HUNT_CONFIG;
+  // expiresAt is an exclusive cutoff, so the last minute before it is the day shown to people.
+  const endsOn = withYear => new Date(Date.parse(config.expiresAt) - 60000).toLocaleDateString('en-US', { timeZone: 'America/Chicago', weekday: 'long', month: 'long', day: 'numeric', ...(withYear ? { year: 'numeric' } : {}) });
   const assetOrigin = new URL(document.currentScript.src).origin;
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const topLevel = window.parent === window;
@@ -185,7 +187,7 @@
       <p class="hunt-one-find">${oneFindIcon}<span><strong>This is your one find.</strong> Once you unwrap it, the other dragons leave your screen.</span></p>
       <p id="hunt-status" class="hunt-status" role="status" aria-live="polite"></p>
       <button class="hunt-primary" type="submit">Unwrap my mystery reward ${arrowIcon}</button></form>
-      <p class="hunt-terms">One reward per person. Ends Friday, November 13 at 11:59 PM Central.</p>`;
+      <p class="hunt-terms">One reward per person. Ends ${endsOn(false)} at 11:59 PM Central.</p>`;
     returnOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
     dialog.showModal();
     const input = content.querySelector('input'), status = content.querySelector('#hunt-status'), submit = content.querySelector('[type=submit]');
@@ -227,7 +229,7 @@
       <p class="hunt-eyebrow">A lovely little find</p><h2 id="hunt-title">You unlocked<br><span class="hunt-percentage" aria-hidden="true">0</span><span aria-hidden="true">% OFF!</span><span class="hunt-sr-only">${result.percentage}% OFF!</span></h2>
       <p>${preview ? 'Valid on the first $25 of your eligible cart subtotal.' : 'Off your next eligible CO-OP online order.'}</p>
       ${preview ? `<p class="hunt-preview">Dev preview · no discount code was created.</p>` : `<p class="hunt-delivery">Your one-time code ${result.emailStatus === 'sent' ? 'is on its way to' : 'will be emailed to'} <strong>${escape(result.email)}</strong>.</p>`}
-      <p class="hunt-terms">Expires Friday, November 13, 2026 at 11:59 PM Central.<br>One use. Excludes taxes, fees, and delivery. No coupon stacking.</p>
+      <p class="hunt-terms">Expires ${endsOn(true)} at 11:59 PM Central.<br>One use. Excludes taxes, fees, and delivery. No coupon stacking.</p>
       <p class="hunt-status" role="status">${preview ? 'Local preview only.' : result.emailStatus === 'sent' ? 'Reward saved. Check your school inbox for the code.' : 'Reward saved. Your email is being retried; check your school inbox in a few minutes.'}</p>
       <div class="hunt-complete">${oneFindIcon}<div><strong>Your hunt is complete</strong><span>When you close this, the other dragons leave your screen so other Dragons can find them.</span></div></div>
       <button type="button" class="hunt-primary">Continue shopping ${arrowIcon}</button>`;

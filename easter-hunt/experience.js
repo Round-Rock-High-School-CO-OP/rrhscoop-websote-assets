@@ -2,6 +2,8 @@
   'use strict';
   if (window.RRHS_HUNT_INTRO || window.parent !== window) return;
   const config = window.RRHS_HUNT_CONFIG;
+  // expiresAt is an exclusive cutoff, so the last minute before it is the day shown to people.
+  const endsOn = withYear => new Date(Date.parse(config.expiresAt) - 60000).toLocaleDateString('en-US', { timeZone: 'America/Chicago', weekday: 'long', month: 'long', day: 'numeric', ...(withYear ? { year: 'numeric' } : {}) });
   const TOTAL = config.locations.length;
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -133,7 +135,7 @@
         <div class="hunt-dots" aria-hidden="true">${steps.map(() => '<i></i>').join('')}</div>
         <button type="button" class="hunt-primary hunt-step-next"><span>Next</span>${arrowIcon}</button>
       </div>
-      <p class="hunt-terms">Ends Friday, November 13 at 11:59 PM Central.</p>`;
+      <p class="hunt-terms">Ends ${endsOn(false)} at 11:59 PM Central.</p>`;
     const sections = [...intro.querySelectorAll('.hunt-step')], dots = [...intro.querySelectorAll('.hunt-dots i')];
     const back = intro.querySelector('.hunt-step-back'), next = intro.querySelector('.hunt-step-next');
     let step = -1, finishing = false;
